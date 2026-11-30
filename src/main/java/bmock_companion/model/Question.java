@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity 
 @Table (name = "questions")
-public class Questions {
+public class Question {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,7 +36,7 @@ public class Questions {
     @Column (nullable = false, length = 1)
     private String correctOption;
 
-    public Questions() {}
+    public Question() {}
 
     public Long getId() {
         return id;
