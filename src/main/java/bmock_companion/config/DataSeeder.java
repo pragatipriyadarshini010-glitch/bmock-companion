@@ -21,11 +21,11 @@ public class DataSeeder implements CommandLineRunner {
     private final QuestionRepository questionRepo;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.username}")
-    private String adminUsername;
+    @Value("${app.admin.phone:9999999999}")
+    private String adminPhone;
 
-    @Value("${app.admin.password}")
-    private String adminPassword;
+    @Value("${app.admin.pin:1234}")
+    private String adminPin;
 
     public DataSeeder(UserRepository userRepo, CourseRepository courseRepo, LessonRepository lessonRepo, QuestionRepository questionRepo, PasswordEncoder passwordEncoder) {
         this.userRepo = userRepo;
@@ -36,16 +36,17 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) throws Exception {
-        if (userRepository.findByUsername(adminUsername).isEmpty()) {
-            User adminUser = new User();
-            adminUser.setUsername(adminUsername);
-            adminUser.setPassword(passwordEncoder.encode(adminPassword));
-            adminUser.setRole(Role.ADMIN);
-            userRepository.save(adminUser);
-            logger.info("Admin user created: {}", adminUsername);
+    public void run(String... args) {
+        if (!userRepo.existsByPhone(adminPhone)) {
+            User admin = new User();
+            admin.setFullName("Admin");
+            admin.setPhone(adminPhone);
+            admin.setPinHash(passwordEncoder.encode(adminPin));
+            admin.setRole(Role.ADMIN);
+            userRepo.save(admin);
+            log.info("Admin user created: {}", adminPhone);
         } else {
-            logger.info("Admin user already exists: {}", adminUsername);
+            log.info("Admin user already exists: {}", adminPhone);
         }
     }
 } 
