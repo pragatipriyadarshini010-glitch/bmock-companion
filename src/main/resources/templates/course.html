@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lessons</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1 th:text="${(lang == 'or' and !#strings.isEmpty(course.titleOr)) ? course.titleOr : course.titleEn}">Course</h1>
+  <nav class="lang">
+    <a th:href="@{/courses/{id}(id=${course.id}, lang='en')}" th:classappend="${lang == 'en'} ? 'on'">English</a>
+    <a th:href="@{/courses/{id}(id=${course.id}, lang='or')}" th:classappend="${lang == 'or'} ? 'on'">ଓଡ଼ିଆ</a>
+  </nav>
+</header>
+<main>
+  <a class="back" th:href="@{/courses(lang=${lang})}" th:text="${lang == 'or'} ? 'ସମସ୍ତ ପାଠ୍ୟକ୍ରମ' : 'All courses'">All courses</a>
+  <p class="empty" th:if="${#lists.isEmpty(lessons)}"
+     th:text="${lang == 'or'} ? 'ଏହି ପାଠ୍ୟକ୍ରମରେ ଏପର୍ଯ୍ୟନ୍ତ ପାଠ ନାହିଁ।' : 'This course has no lessons yet.'">No lessons yet.</p>
+  <article class="lesson" th:each="l : ${lessons}">
+    <h2 th:text="${(lang == 'or' and !#strings.isEmpty(l.titleOr)) ? l.titleOr : l.titleEn}">Lesson</h2>
+    <p th:text="${(lang == 'or' and !#strings.isEmpty(l.bodyOr)) ? l.bodyOr : l.bodyEn}">Body</p>
+  </article>
+  <div class="actions">
+    <a class="btn" th:href="@{/courses/{id}/quiz(id=${course.id}, lang=${lang})}"
+       th:text="${lang == 'or'} ? 'କୁଇଜ୍ ଦିଅ' : 'Take the quiz'">Take the quiz</a>
+  </div>
+</main>
+</body>
+</html>

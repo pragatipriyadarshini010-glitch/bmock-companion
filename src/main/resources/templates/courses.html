@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bmock Companion</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1 th:text="${lang == 'or'} ? 'ମୋ ପାଠ୍ୟକ୍ରମ' : 'My courses'">My courses</h1>
+  <nav class="lang">
+    <a th:href="@{/courses(lang='en')}" th:classappend="${lang == 'en'} ? 'on'">English</a>
+    <a th:href="@{/courses(lang='or')}" th:classappend="${lang == 'or'} ? 'on'">ଓଡ଼ିଆ</a>
+  </nav>
+</header>
+<main>
+  <p class="empty" th:if="${#lists.isEmpty(courses)}"
+     th:text="${lang == 'or'} ? 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପାଠ୍ୟକ୍ରମ ନାହିଁ।' : 'No courses yet. Ask your teacher to add one.'">No courses yet.</p>
+  <ul class="list">
+    <li th:each="c : ${courses}">
+      <a th:href="@{/courses/{id}(id=${c.id}, lang=${lang})}">
+        <strong th:text="${(lang == 'or' and !#strings.isEmpty(c.titleOr)) ? c.titleOr : c.titleEn}">Title</strong>
+        <span th:text="${(lang == 'or' and !#strings.isEmpty(c.descriptionOr)) ? c.descriptionOr : c.descriptionEn}">Description</span>
+      </a>
+    </li>
+  </ul>
+  <form class="logout" th:action="@{/logout}" method="post">
+    <button type="submit" th:text="${lang == 'or'} ? 'ଲଗ୍ ଆଉଟ୍' : 'Log out'">Log out</button>
+  </form>
+</main>
+</body>
+</html>

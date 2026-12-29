@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Result</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1 th:text="${lang == 'or'} ? 'ତୁମର ସ୍କୋର' : 'Your score'">Your score</h1>
+</header>
+<main>
+  <p class="score"><span th:text="${score}">0</span> / <span th:text="${total}">0</span></p>
+  <p class="verdict pass" th:if="${passed}" th:text="${lang == 'or'} ? 'ଉତ୍ତୀର୍ଣ୍ଣ! ବହୁତ ଭଲ।' : 'Passed. Well done.'">Passed</p>
+  <p class="verdict fail" th:unless="${passed}"
+     th:text="${lang == 'or'} ? 'ଏପର୍ଯ୍ୟନ୍ତ ଉତ୍ତୀର୍ଣ୍ଣ ହୋଇନାହଁ। ପାଠ ପୁଣି ପଢ଼ି ପୁନର୍ବାର ଚେଷ୍ଟା କର।' : 'Not passed yet. Read the lessons again and retry.'">Not passed</p>
+  <p th:if="${certificate != null}">
+    <span th:text="${lang == 'or'} ? 'ସାର୍ଟିଫିକେଟ୍ କୋଡ୍' : 'Certificate code'">Certificate code</span>:
+    <span class="code" th:text="${certificate}">CODE</span>
+  </p>
+  <div class="actions">
+    <a class="btn" th:href="@{/courses/{id}/quiz(id=${course.id}, lang=${lang})}" th:text="${lang == 'or'} ? 'ପୁନର୍ବାର ଚେଷ୍ଟା କର' : 'Try again'">Try again</a>
+    <a class="btn quiet" th:href="@{/courses/{id}(id=${course.id}, lang=${lang})}" th:text="${lang == 'or'} ? 'ପାଠକୁ ଫେର' : 'Back to lessons'">Back to lessons</a>
+    <a class="btn quiet" th:href="@{/courses(lang=${lang})}" th:text="${lang == 'or'} ? 'ସମସ୍ତ ପାଠ୍ୟକ୍ରମ' : 'All courses'">All courses</a>
+  </div>
+</main>
+</body>
+</html>
