@@ -1,9 +1,11 @@
 package bmock_companion.controller;
 
+import bmock_companion.model.AttemptAnswer;
 import bmock_companion.model.Course;
 import bmock_companion.model.Progress;
 import bmock_companion.model.Question;
 import bmock_companion.model.User;
+import bmock_companion.repository.AttemptAnswerRepository;
 import bmock_companion.repository.CourseRepository;
 import bmock_companion.repository.LessonRepository;
 import bmock_companion.repository.ProgressRepository;
@@ -23,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 
 
@@ -35,17 +39,20 @@ public class CourseController {
     private final QuestionRepository questionRepo;
     private final UserRepository userRepo;
     private final ProgressRepository progressRepo;
+    private final AttemptAnswerRepository attemptRepo;
 
     public CourseController(CourseRepository courseRepo,
                              LessonRepository lessonRepo,
                              QuestionRepository questionRepo, 
                              UserRepository userRepo,
-                             ProgressRepository progressRepo) {
+                             ProgressRepository progressRepo,
+                             AttemptAnswerRepository attemptRepo) {
         this.courseRepo = courseRepo;
         this.lessonRepo = lessonRepo;
         this.questionRepo = questionRepo;
         this.userRepo = userRepo;
         this.progressRepo = progressRepo;
+        this.attemptRepo = attemptRepo;
     }
 
     @GetMapping
@@ -106,6 +113,33 @@ public class CourseController {
             progress.setCertificateCode(certificate);
         }
         progressRepo.save(progress);
+            List<AttemptAnswer> answers = new ArrayList<>();
+            List<Map<String, String>> missed = new ArrayList<>();
+            for (Question q : questions){
+                String chosen = form.get("q_" + q.getId());
+                String correct = q.getCorrectOption();
+                boolean right = chosen != null && correct != null
+                        && chosen.trim().equalsIgnoreCase(correct.trim());
+                
+                AttemptAnswer a = new AttemptAnswer();
+                a.setProgress(progress);
+                a.setQuestion(q);
+                a.setChosen(letter(chosen));
+                a.setCorrect(right);
+                answers.add(a);
+                
+                if (!right){
+                    Map<String, String> row = new HashMap<>();
+                    boolean odia = "or".equals(lang) && q.getTextOr() != null && !q.getTextOr().isEmpty();
+                    row.put("question", odia ? q.getTextOr() : q.getTextEn());
+                    row.put("yours", optionText(q, chosen));
+                    row.put("correct", optionText(q, correct));
+                    missed.add(row);
+                }
+            }
+            attemptRepo.saveAll(answers);
+            model.addAttribute("missed", missed);
+
 
         model.addAttribute("course", course);
         model.addAttribute("score", score);
@@ -123,6 +157,30 @@ public class CourseController {
 
     private String cleanLang(String lang){
         return "or".equals(lang) ? "or" : "en";
+
+    }
+
+    private String letter(String s) {
+        if (s == null || s.isBlank()) {
+            return null;
+
+        }
+        return s.trim().substring(0, 1).toUpperCase();
+
+    }
+
+    private String optionText(Question q, String choice) {
+        String l = letter(choice);
+        if (l == null){
+            return "-";
+        }
+        switch (l) {
+            case "A": return q.getOptionA();
+            case "B": return q.getOptionB();
+            case "C": return q.getOptionC();
+            case "D": return q.getOptionD();
+            default: return "-";
+        }
     }
 
 }
