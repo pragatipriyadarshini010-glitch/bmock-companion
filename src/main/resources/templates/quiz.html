@@ -3,27 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Result</title>
+<title>Quiz</title>
 <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <header class="top">
-  <h1 th:text="${lang == 'or'} ? 'ତୁମର ସ୍କୋର' : 'Your score'">Your score</h1>
+  <h1 th:text="${lang == 'or'} ? 'କୁଇଜ୍' : 'Quiz'">Quiz</h1>
+  <nav class="lang">
+    <a th:href="@{/courses/{id}/quiz(id=${course.id}, lang='en')}" th:classappend="${lang == 'en'} ? 'on'">English</a>
+    <a th:href="@{/courses/{id}/quiz(id=${course.id}, lang='or')}" th:classappend="${lang == 'or'} ? 'on'">ଓଡ଼ିଆ</a>
+  </nav>
 </header>
 <main>
-  <p class="score"><span th:text="${score}">0</span> / <span th:text="${total}">0</span></p>
-  <p class="verdict pass" th:if="${passed}" th:text="${lang == 'or'} ? 'ଉତ୍ତୀର୍ଣ୍ଣ! ବହୁତ ଭଲ।' : 'Passed. Well done.'">Passed</p>
-  <p class="verdict fail" th:unless="${passed}"
-     th:text="${lang == 'or'} ? 'ଏପର୍ଯ୍ୟନ୍ତ ଉତ୍ତୀର୍ଣ୍ଣ ହୋଇନାହଁ। ପାଠ ପୁଣି ପଢ଼ି ପୁନର୍ବାର ଚେଷ୍ଟା କର।' : 'Not passed yet. Read the lessons again and retry.'">Not passed</p>
-  <p th:if="${certificate != null}">
-    <span th:text="${lang == 'or'} ? 'ସାର୍ଟିଫିକେଟ୍ କୋଡ୍' : 'Certificate code'">Certificate code</span>:
-    <span class="code" th:text="${certificate}">CODE</span>
-  </p>
-  <div class="actions">
-    <a class="btn" th:href="@{/courses/{id}/quiz(id=${course.id}, lang=${lang})}" th:text="${lang == 'or'} ? 'ପୁନର୍ବାର ଚେଷ୍ଟା କର' : 'Try again'">Try again</a>
-    <a class="btn quiet" th:href="@{/courses/{id}(id=${course.id}, lang=${lang})}" th:text="${lang == 'or'} ? 'ପାଠକୁ ଫେର' : 'Back to lessons'">Back to lessons</a>
-    <a class="btn quiet" th:href="@{/courses(lang=${lang})}" th:text="${lang == 'or'} ? 'ସମସ୍ତ ପାଠ୍ୟକ୍ରମ' : 'All courses'">All courses</a>
-  </div>
+  <a class="back" th:href="@{/courses/{id}(id=${course.id}, lang=${lang})}" th:text="${lang == 'or'} ? 'ପାଠକୁ ଫେର' : 'Back to lessons'">Back to lessons</a>
+  <p class="empty" th:if="${#lists.isEmpty(questions)}"
+     th:text="${lang == 'or'} ? 'ଏହି ପାଠ୍ୟକ୍ରମରେ ଏପର୍ଯ୍ୟନ୍ତ ପ୍ରଶ୍ନ ନାହିଁ।' : 'This course has no questions yet.'">No questions yet.</p>
+  <form th:if="${!#lists.isEmpty(questions)}" th:action="@{/courses/{id}/quiz(id=${course.id})}" method="post">
+    <input type="hidden" name="lang" th:value="${lang}">
+    <fieldset class="q" th:each="q, st : ${questions}">
+      <legend th:text="${st.count} + '. ' + ${(lang == 'or' and !#strings.isEmpty(q.textOr)) ? q.textOr : q.textEn}">1. Question</legend>
+      <label class="opt"><input type="radio" th:name="${'q_' + q.id}" value="A" required><span th:text="${q.optionA}">A</span></label>
+      <label class="opt"><input type="radio" th:name="${'q_' + q.id}" value="B" required><span th:text="${q.optionB}">B</span></label>
+      <label class="opt"><input type="radio" th:name="${'q_' + q.id}" value="C" required><span th:text="${q.optionC}">C</span></label>
+      <label class="opt"><input type="radio" th:name="${'q_' + q.id}" value="D" required><span th:text="${q.optionD}">D</span></label>
+    </fieldset>
+    <button class="btn" type="submit" th:text="${lang == 'or'} ? 'ଉତ୍ତର ଜମା କର' : 'Submit answers'">Submit answers</button>
+  </form>
 </main>
 </body>
 </html>

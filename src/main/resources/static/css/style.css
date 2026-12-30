@@ -19,7 +19,16 @@ body {
     line-height: 1.6;
 }
 
-header.top h1 {margin: 0; font-size: 1.35rem; }
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px max(20px, calc((100% - 42rem) / 2 + 20px));
+  background: var(--bg);
+  border-bottom: 2px solid var(--ink);
+}
 
 main { max-width: 42rem; margin:0 auto; padding: 20px; }
 
@@ -125,4 +134,49 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 @media (prefers-reduced-motion: reduce){
     .btn, button.btn { transition: none; }
+}
+
+[hidden] { display: none !important; }
+
+.search {
+  display: flex;
+  align-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+}
+.search.open { width: 100%; box-shadow: 5px 5px 0 #6b6b6b; }
+.search:focus-within { outline: 3px solid #ffffff; outline-offset: 3px; }
+.search-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font: inherit;
+  padding: 0 18px 0 0;
+  opacity: 0;
+  transition: opacity 0.2s ease 0.1s;
+}
+.search.open input { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .search, .search input { transition: none; }
 }

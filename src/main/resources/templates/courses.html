@@ -15,8 +15,17 @@
   </nav>
 </header>
 <main>
+  <div class="search" id="search">
+    <button type="button" class="search-btn" id="searchBtn" aria-label="Search courses">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <input type="search" id="searchInput" autocomplete="off"
+           th:placeholder="${lang == 'or'} ? 'ପାଠ୍ୟକ୍ରମ ଖୋଜ' : 'Search courses'">
+  </div>
   <p class="empty" th:if="${#lists.isEmpty(courses)}"
      th:text="${lang == 'or'} ? 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପାଠ୍ୟକ୍ରମ ନାହିଁ।' : 'No courses yet. Ask your teacher to add one.'">No courses yet.</p>
+  <p class="empty" id="noMatch" hidden
+     th:text="${lang == 'or'} ? 'କୌଣସି ପାଠ୍ୟକ୍ରମ ମିଳିଲା ନାହିଁ।' : 'No course matches your search.'">No match</p>
   <ul class="list">
     <li th:each="c : ${courses}">
       <a th:href="@{/courses/{id}(id=${c.id}, lang=${lang})}">
@@ -29,5 +38,37 @@
     <button type="submit" th:text="${lang == 'or'} ? 'ଲଗ୍ ଆଉଟ୍' : 'Log out'">Log out</button>
   </form>
 </main>
+<script>
+(function () {
+  var box = document.getElementById('search');
+  var btn = document.getElementById('searchBtn');
+  var input = document.getElementById('searchInput');
+  var items = document.querySelectorAll('.list li');
+  var none = document.getElementById('noMatch');
+
+  function filter() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var hit = li.textContent.toLowerCase().indexOf(q) !== -1;
+      li.hidden = !hit;
+      if (hit) { shown++; }
+    });
+    none.hidden = shown !== 0 || items.length === 0;
+  }
+
+  btn.addEventListener('click', function () {
+    box.classList.add('open');
+    input.focus();
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('blur', function () {
+    if (input.value === '') { box.classList.remove('open'); }
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; filter(); input.blur(); }
+  });
+})();
+</script>
 </body>
 </html>

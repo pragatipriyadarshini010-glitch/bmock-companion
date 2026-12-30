@@ -58,7 +58,10 @@ public class CourseController {
     @GetMapping("/{id}")
     public String show(@PathVariable long id, @RequestParam(defaultValue ="en") String lang, Model model) {
         model.addAttribute("course", findCourse(id));
-        model.addAttribute("lesson", lessonRepo.findByCourseIdOrderByPositionAsc(id));
+        model.addAttribute("lessons", lessonRepo.findAll().stream()
+                .filter(lesson -> lesson.getCourse() !=null && lesson.getCourse().getId().equals(id))
+                .sorted(java.util.Comparator.comparingInt(lesson -> lesson.getPosition()))
+                .toList());
         model.addAttribute("lang", cleanLang(lang));
         return "course";
     }
