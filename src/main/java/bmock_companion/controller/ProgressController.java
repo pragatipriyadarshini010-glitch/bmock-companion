@@ -87,7 +87,7 @@ public class ProgressController {
         weak.sort((a, b) -> ((Integer) b.get("wrong")).compareTo((Integer) a.get("wrong")));
         List<Map<String, Object>> top = weak.size() > 5 ? new ArrayList<>(weak.subList(0, 5)) : weak;
 
-        model.addAttribute("attempts", attempts);0
+        model.addAttribute("attempts", attempts);
         model.addAttribute("passedCount", passedCount);
         model.addAttribute("weak", top);
         model.addAttribute("lang", language);
