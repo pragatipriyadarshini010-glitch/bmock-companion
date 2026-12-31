@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1>Students</h1>
+  <nav class="lang"><a th:href="@{/admin}">Admin home</a></nav>
+</header>
+<main>
+  <p class="alert" th:if="${error == 'phone'}">Phone number must be exactly 10 digits.</p>
+  <p class="alert" th:if="${error == 'pin'}">PIN must be 4 to 6 digits.</p>
+  <p class="alert" th:if="${error == 'exists'}">This phone number is already registered.</p>
+
+  <h2 class="sec">Add a student</h2>
+  <form class="form" th:action="@{/admin/students}" method="post">
+    <label>Full name<input type="text" name="fullName" required></label>
+    <label>Phone number (10 digits)<input type="text" name="phone" inputmode="numeric" maxlength="10" required></label>
+    <label>PIN (4 to 6 digits)<input type="text" name="pin" inputmode="numeric" maxlength="6" required></label>
+    <label>Village<input type="text" name="village"></label>
+    <button class="btn" type="submit">Add student</button>
+  </form>
+
+  <h2 class="sec">All students</h2>
+  <p class="empty" th:if="${#lists.isEmpty(students)}">No students yet.</p>
+  <article class="lesson" th:each="s : ${students}">
+    <h2 th:text="${s.fullName}">Name</h2>
+    <p class="note" th:text="${s.phone} + (${s.village} != null and ${s.village} != '' ? ' · ' + ${s.village} : '')">Phone</p>
+    <form class="inline" th:action="@{/admin/students/{id}/pin(id=${s.id})}" method="post">
+      <input type="text" name="pin" inputmode="numeric" maxlength="6" placeholder="New PIN" required>
+      <button class="btn quiet small" type="submit">Reset PIN</button>
+    </form>
+  </article>
+</main>
+</body>
+</html>

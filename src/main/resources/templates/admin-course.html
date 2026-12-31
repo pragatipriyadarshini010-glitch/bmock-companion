@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage course</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1 th:text="${course.titleEn}">Course</h1>
+  <nav class="lang"><a th:href="@{/courses/{id}(id=${course.id})}">Student view</a></nav>
+</header>
+<main>
+  <a class="back" th:href="@{/admin}">All courses (admin)</a>
+    <form th:action="@{/admin/courses/{id}/toggle(id=${course.id})}" method="post">
+    <button class="btn quiet small" type="submit"
+            th:text="${course.published} ? 'Hide from students' : 'Show to students'">Toggle</button>
+  </form>
+  <h2 class="sec">Lessons</h2>
+  <p class="empty" th:if="${#lists.isEmpty(lessons)}">No lessons yet.</p>
+  <article class="lesson" th:each="l : ${lessons}">
+    <h2 th:text="${l.position} + '. ' + ${l.titleEn}">1. Lesson</h2>
+    <form th:action="@{/admin/lessons/{id}/delete(id=${l.id})}" method="post"
+          onsubmit="return confirm('Delete this lesson?')">
+      <button class="btn quiet small" type="submit">Delete lesson</button>
+    </form>
+  </article>
+
+  <h2 class="sec">Add a lesson</h2>
+  <form class="form" th:action="@{/admin/courses/{id}/lessons(id=${course.id})}" method="post">
+    <label>Order number<input type="number" name="position" min="1" th:value="${nextPosition}" required></label>
+    <label>Title (English)<input type="text" name="titleEn" required></label>
+    <label>Title (Odia)<input type="text" name="titleOr"></label>
+    <label>Lesson text (English)<textarea name="bodyEn" rows="4" required></textarea></label>
+    <label>Lesson text (Odia)<textarea name="bodyOr" rows="4"></textarea></label>
+    <button class="btn" type="submit">Add lesson</button>
+  </form>
+
+  <h2 class="sec">Questions</h2>
+  <p class="empty" th:if="${#lists.isEmpty(questions)}">No questions yet.</p>
+  <article class="lesson" th:each="q : ${questions}">
+    <p><strong th:text="${q.textEn}">Question</strong></p>
+    <p class="note" th:text="'Correct answer: ' + ${q.correctOption}">Correct answer</p>
+  </article>
+
+  <h2 class="sec">Add a question</h2>
+  <form class="form" th:action="@{/admin/courses/{id}/questions(id=${course.id})}" method="post">
+    <label>Question (English)<input type="text" name="textEn" required></label>
+    <label>Question (Odia)<input type="text" name="textOr"></label>
+    <label>Option A<input type="text" name="optionA" required></label>
+    <label>Option B<input type="text" name="optionB" required></label>
+    <label>Option C<input type="text" name="optionC" required></label>
+    <label>Option D<input type="text" name="optionD" required></label>
+    <label>Correct answer
+      <select name="correctOption">
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+        <option>D</option>
+      </select>
+    </label>
+    <button class="btn" type="submit">Add question</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="top">
+  <h1>Admin</h1>
+  <nav class="lang"><a th:href="@{/courses}">Student view</a></nav>
+</header>
+<main>
+    <p><a class="btn quiet small" th:href="@{/admin/students}">Manage students</a></p>
+  <h2 class="sec">Courses</h2>
+  <p class="empty" th:if="${#lists.isEmpty(rows)}">No courses yet. Add the first one below.</p>
+  <ul class="list">
+    <li th:each="r : ${rows}">
+      <a th:href="@{/admin/courses/{id}(id=${r['course'].id})}">
+        <strong th:text="${r['course'].titleEn}">Title</strong>
+        <span th:text="${r['lessons']} + ' lessons, ' + ${r['questions']} + ' questions'">0 lessons</span>
+        <span th:unless="${r['course'].published}">Hidden from students</span>
+      </a>
+    </li>
+  </ul>
+
+  <h2 class="sec">Add a course</h2>
+  <form class="form" th:action="@{/admin/courses}" method="post">
+    <label>Title (English)<input type="text" name="titleEn" required></label>
+    <label>Title (Odia)<input type="text" name="titleOr"></label>
+    <label>Description (English)<textarea name="descriptionEn" rows="2"></textarea></label>
+    <label>Description (Odia)<textarea name="descriptionOr" rows="2"></textarea></label>
+    <label class="check"><input type="checkbox" name="published" checked> Show to students</label>
+    <button class="btn" type="submit">Add course</button>
+  </form>
+</main>
+</body>
+</html>
